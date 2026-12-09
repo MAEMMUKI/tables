@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Una señal para ti</title>
+<meta name="theme-color" content="#c9d9ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Great+Vibes&family=Jost:wght@400;500&display=swap">
+<style>
+:root{--ink:#2b2a3a;--soft:#5d5b72;--glass:rgba(255,255,255,.42);--glass-b:rgba(255,255,255,.65);--gold:#b8924a;
+  --s1:#f7d9c4;--s2:#e9c6d6;--s3:#c9d4ee;--s4:#9fc0e6;--sun:#fff3d6;--hill1:#a7b9c9;--hill2:#8aa0b4;--hill3:#6f879d;--mist:rgba(255,255,255,.55)}
+body.day{--s1:#eaf4fb;--s2:#d4e8f6;--s3:#b8d6ef;--s4:#8fbde6;--sun:#ffffff;--hill1:#b7cbb2;--hill2:#93ad93;--hill3:#76937a}
+body.dusk{--s1:#ffd9a8;--s2:#f5b8a8;--s3:#cfa7c9;--s4:#8f8fc4;--sun:#ffe2b0;--hill1:#a596b3;--hill2:#7f7699;--hill3:#5f5a7d}
+body.night{--ink:#f3f1fa;--soft:#c9c6dd;--glass:rgba(20,24,52,.38);--glass-b:rgba(255,255,255,.18);--gold:#e6cf98;
+  --s1:#2a2c55;--s2:#1d2147;--s3:#141836;--s4:#0b0e24;--sun:#f3ecd2;--hill1:#2d3358;--hill2:#232848;--hill3:#191d38;--mist:rgba(160,170,220,.18)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{min-height:100svh;font-family:"Jost",system-ui,sans-serif;color:var(--ink);overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  background:linear-gradient(180deg,var(--s4) 0%,var(--s3) 38%,var(--s2) 68%,var(--s1) 100%);background-attachment:fixed;transition:background 2s}
+/* ---------- cielo ---------- */
+.sky{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.glow{position:absolute;left:50%;top:14%;width:120vmax;height:120vmax;transform:translate(-50%,-50%);background:radial-gradient(closest-side,var(--sun) 0%,rgba(255,255,255,.0) 60%);opacity:.9}
+.rays{position:absolute;left:50%;top:6%;width:220vmax;height:220vmax;transform:translate(-50%,-50%);
+  background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.16) 0deg 4deg,rgba(255,255,255,0) 4deg 15deg);
+  -webkit-mask:radial-gradient(closest-side,#000 0%,transparent 55%);mask:radial-gradient(closest-side,#000 0%,transparent 55%);animation:spin 160s linear infinite;opacity:.8}
+body.night .rays{opacity:0}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.stars{position:absolute;inset:0;opacity:0;transition:opacity 2s}
+body.night .stars{opacity:1}
+.cloud{position:absolute;filter:blur(18px);opacity:.75;animation:drift linear infinite}
+.cloud i{position:absolute;border-radius:50%;background:#fff}
+body.night .cloud{opacity:.16}
+@keyframes drift{from{transform:translateX(-40vw)}to{transform:translateX(140vw)}}
+.hills{position:absolute;left:0;right:0;bottom:0;height:34vh;min-height:190px}
+.hills svg{position:absolute;left:0;bottom:0;width:100%;height:100%}
+.mist{position:absolute;left:0;right:0;bottom:0;height:26vh;background:linear-gradient(0deg,var(--mist),transparent)}
+canvas#fx{position:fixed;inset:0;z-index:1;pointer-events:none}
+/* ---------- contenido ---------- */
+main{position:relative;z-index:2;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(28px + env(safe-area-inset-top)) 20px calc(36px + env(safe-area-inset-bottom));text-align:center;gap:18px}
+.kicker{font-size:11.5px;letter-spacing:.34em;text-transform:uppercase;color:var(--soft)}
+.para{font-family:"Great Vibes",cursive;font-size:clamp(40px,11vw,60px);line-height:1;color:var(--ink);text-shadow:0 2px 18px rgba(255,255,255,.55);margin-top:-4px}
+body.night .para{text-shadow:0 0 14px rgba(230,215,160,.25)}
+.card{position:relative;width:min(560px,100%);padding:38px 28px 30px;border-radius:28px;background:var(--glass);border:1px solid var(--glass-b);
+  -webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15);box-shadow:0 30px 60px -30px rgba(40,40,90,.35)}
+.wing{width:62px;height:30px;margin:0 auto 14px;color:var(--gold);opacity:.9}
+.verse{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(23px,6.2vw,31px);line-height:1.38;color:var(--ink)}
+.verse.long{font-size:clamp(20px,5.2vw,26px)}
+.verse span{opacity:0;filter:blur(6px);display:inline-block;transform:translateY(4px);transition:opacity .9s ease,filter .9s ease,transform .9s ease}
+.verse span.on{opacity:1;filter:blur(0);transform:none}
+.ref{margin-top:20px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:12.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--soft);opacity:0;transition:opacity 1.2s ease .2s}
+.ref.on{opacity:1}
+.ref::before,.ref::after{content:"";width:28px;height:1px;background:currentColor;opacity:.5}
+.tag{margin-top:14px;font-family:"Cormorant Garamond",serif;font-size:16px;color:var(--gold);opacity:0;transition:opacity 1.2s ease .5s}
+.tag.on{opacity:1}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn{font:500 14.5px/1 "Jost",sans-serif;letter-spacing:.06em;color:var(--ink);background:var(--glass);border:1px solid var(--glass-b);border-radius:999px;padding:14px 22px;display:inline-flex;align-items:center;gap:9px;cursor:pointer;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .2s,background .3s}
+.btn:active{transform:scale(.97)}
+.btn svg{width:17px;height:17px}
+.btn.icon{padding:14px}
+.foot{font-size:11px;letter-spacing:.12em;color:var(--soft);opacity:.75}
+/* ---------- portada (primera vez) ---------- */
+.gift{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:24px;background:transparent;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:opacity 1.2s ease}
+.gift.hide{opacity:0;pointer-events:none}
+.gift .box{width:min(460px,100%);text-align:center;padding:40px 28px;border-radius:30px;background:var(--glass);border:1px solid var(--glass-b);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 30px 70px -30px rgba(40,40,90,.45)}
+.gift .from{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--soft)}
+.gift .msg{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:21px;line-height:1.45;margin:16px 0 24px}
+.gift .btn{background:var(--ink);color:#fff;border-color:transparent;padding:16px 26px}
+body.night .gift .btn{background:#f3ecd2;color:#1b1f3c}
+.star8{width:34px;height:34px;color:var(--gold);margin:0 auto 10px;animation:twinkle 3.4s ease-in-out infinite}
+@keyframes twinkle{50%{transform:scale(.86) rotate(12deg);opacity:.7}}
+body.gifting main{opacity:0;pointer-events:none}
+main{transition:opacity 1.2s ease}
+body.night .glow{width:70vmax;height:70vmax;opacity:.55}
+@media (prefers-reduced-motion:reduce){.rays,.cloud,.star8{animation:none}.verse span{transition:none}}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true">
+  <div class="glow"></div><div class="rays"></div>
+  <canvas class="stars" id="stars"></canvas>
+  <div id="clouds"></div>
+  <div class="hills">
+    <svg viewBox="0 0 1200 300" preserveAspectRatio="none"><path fill="var(--hill1)" d="M0 170 C150 110 260 150 380 120 C520 85 640 150 760 118 C900 80 1030 135 1200 100 V300 H0Z" opacity=".8"/></svg>
+    <svg viewBox="0 0 1200 300" preserveAspectRatio="none"><path fill="var(--hill2)" d="M0 215 C120 180 240 205 360 182 C500 156 610 210 760 186 C900 164 1040 200 1200 176 V300 H0Z" opacity=".9"/></svg>
+    <svg viewBox="0 0 1200 300" preserveAspectRatio="none"><path fill="var(--hill3)" d="M0 260 C160 236 300 252 460 238 C620 224 760 258 920 242 C1040 232 1120 246 1200 240 V300 H0Z"/></svg>
+    <div class="mist"></div>
+  </div>
+</div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div class="gift hide" id="gift" role="dialog" aria-modal="true" aria-labelledby="giftTitle">
+  <div class="box">
+    <svg class="star8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5l1.6 6.3 6.4-1.7-4.8 4.5 4.8 4.5-6.4-1.7L12 19.7l-1.6-6.3-6.4 1.7 4.8-4.5L4 6.1l6.4 1.7z"/></svg>
+    <p class="from" id="giftFrom"></p>
+    <p class="para" id="giftTitle"></p>
+    <p class="msg" id="giftMsg"></p>
+    <button class="btn" type="button" id="openGift">Abrir mi señal</button>
+  </div>
+</div>
+
+<main>
+  <p class="kicker" id="kicker">Una señal para ti</p>
+  <p class="para" id="para"></p>
+  <article class="card" aria-live="polite">
+    <svg class="wing" viewBox="0 0 64 30" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M32 24c-6-1-12-6-14-14M32 24c-5-3-9-8-10-15M32 24c-9 1-17-4-22-12M32 24c6-1 12-6 14-14M32 24c5-3 9-8 10-15M32 24c9 1 17-4 22-12"/><circle cx="32" cy="25.5" r="1.6" fill="currentColor"/></svg>
+    <p class="verse" id="verse"></p>
+    <p class="ref" id="ref"></p>
+    <p class="tag" id="tag"></p>
+  </article>
+  <div class="actions">
+    <button class="btn" type="button" id="again"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.4 5.6L19 9l-5.6 1.4L12 16l-1.4-5.6L5 9l5.6-1.4zM19 14l.7 2.3L22 17l-2.3.7L19 20l-.7-2.3L16 17l2.3-.7z"/></svg>Recibir otra señal</button>
+    <button class="btn icon" type="button" id="share" aria-label="Compartir esta señal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
+  </div>
+  <p class="foot" id="foot">Versículos: Reina-Valera 1909</p>
+</main>
+
+<script type="application/json" id="senal-data">{"para":"","de":"","dedicatoria":"","navidad":true,"frases":true,"temas":[]}</script>
+<script>
+const VERSOS = [{"t":"Jehová es mi pastor; nada me faltará.","r":"Salmos 23:1","k":"paz"},{"t":"Aunque ande en valle de sombra de muerte, no temeré mal alguno; porque tú estarás conmigo: tu vara y tu cayado me infundirán aliento.","r":"Salmos 23:4","k":"fuerza"},{"t":"Jehová es mi luz y mi salvación: ¿de quién temeré? Jehová es la fortaleza de mi vida: ¿de quién he de atemorizarme?","r":"Salmos 27:1","k":"fuerza"},{"t":"Cercano está Jehová a los quebrantados de corazón.","r":"Salmos 34:18","k":"consuelo"},{"t":"Dios es nuestro amparo y fortaleza, nuestro pronto auxilio en las tribulaciones.","r":"Salmos 46:1","k":"fuerza"},{"t":"Estad quietos, y conoced que yo soy Dios.","r":"Salmos 46:10","k":"paz"},{"t":"El que habita al abrigo del Altísimo, morará bajo la sombra del Omnipotente. Diré yo a Jehová: Esperanza mía, y castillo mío; mi Dios, en él confiaré.","r":"Salmos 91:1-2","k":"proteccion"},{"t":"Pues que a sus ángeles mandará acerca de ti, que te guarden en todos tus caminos.","r":"Salmos 91:11","k":"angeles"},{"t":"Alzaré mis ojos a los montes, de donde vendrá mi socorro. Mi socorro viene de Jehová, que hizo los cielos y la tierra.","r":"Salmos 121:1-2","k":"fuerza"},{"t":"Jehová te guardará de todo mal: él guardará tu alma. Jehová guardará tu salida y tu entrada, desde ahora y para siempre.","r":"Salmos 121:7-8","k":"proteccion"},{"t":"Te alabaré; porque formidables, maravillosas son tus obras: estoy maravillado, y mi alma lo conoce mucho.","r":"Salmos 139:14","k":"amor"},{"t":"Pon asimismo tu delicia en Jehová, y él te dará las peticiones de tu corazón. Encomienda a Jehová tu camino, y espera en él; y él hará.","r":"Salmos 37:4-5","k":"esperanza"},{"t":"Echa sobre Jehová tu carga, y él te sustentará; no dejará para siempre caído al justo.","r":"Salmos 55:22","k":"consuelo"},{"t":"Por la tarde durará el lloro, y a la mañana vendrá la alegría.","r":"Salmos 30:5","k":"esperanza"},{"t":"En el día que temo, yo en ti confío.","r":"Salmos 56:3","k":"fuerza"},{"t":"Mi carne y mi corazón desfallecen: mas la roca de mi corazón y mi porción es Dios para siempre.","r":"Salmos 73:26","k":"fuerza"},{"t":"El sana a los quebrantados de corazón, y liga sus heridas.","r":"Salmos 147:3","k":"consuelo"},{"t":"Este es el día que hizo Jehová: nos gozaremos y alegraremos en él.","r":"Salmos 118:24","k":"alegria"},{"t":"Te haré entender, y te enseñaré el camino en que debes andar: sobre ti fijaré mis ojos.","r":"Salmos 32:8","k":"guia"},{"t":"A Jehová he puesto siempre delante de mí: porque está a mi diestra no seré conmovido.","r":"Salmos 16:8","k":"fuerza"},{"t":"En paz me acostaré, y asimismo dormiré; porque solo tú, Jehová, me harás estar confiado.","r":"Salmos 4:8","k":"paz"},{"t":"Busqué a Jehová, y él me oyó, y libróme de todos mis temores.","r":"Salmos 34:4","k":"paz"},{"t":"Gustad, y ved que es bueno Jehová: dichoso el hombre que confiará en él.","r":"Salmos 34:8","k":"alegria"},{"t":"Resignadamente esperé a Jehová, e inclinóse a mí, y oyó mi clamor. E hízome sacar de un lago de miseria, del lodo cenagoso; y puso mis pies sobre peña, y enderezó mis pasos.","r":"Salmos 40:1-2","k":"esperanza"},{"t":"¿Por qué te abates, oh alma mía, y por qué te conturbas en mí? Espera a Dios; porque aun le tengo de alabar; es él salvamento delante de mí, y el Dios mío.","r":"Salmos 42:11","k":"esperanza"},{"t":"Bendice, alma mía a Jehová, y no olvides ninguno de sus beneficios. El es quien perdona todas tus iniquidades, el que sana todas tus dolencias.","r":"Salmos 103:2-4","k":"gratitud"},{"t":"En Dios solamente está acallada mi alma: de él viene mi salud. El solamente es mi fuerte, y mi salud; es mi refugio, no resbalaré mucho.","r":"Salmos 62:1-2","k":"paz"},{"t":"Porque has sido mi socorro; y así en la sombra de tus alas me regocijaré.","r":"Salmos 63:7","k":"alegria"},{"t":"Y sea la luz de Jehová nuestro Dios sobre nosotros: y ordena en nosotros la obra de nuestras manos, la obra de nuestras manos confirma.","r":"Salmos 90:17","k":"bendicion"},{"t":"En la multitud de mis pensamientos dentro de mí, tus consolaciones alegraban mi alma.","r":"Salmos 94:19","k":"consuelo"},{"t":"Entrad por sus puertas con reconocimiento, por sus atrios con alabanza: alabadle, bendecid su nombre. Porque Jehová es bueno: para siempre es su misericordia.","r":"Salmos 100:4-5","k":"gratitud"},{"t":"Alabad a Jehová, porque es bueno; porque para siempre es su misericordia.","r":"Salmos 107:1","k":"gratitud"},{"t":"Lámpara es a mis pies tu palabra, y lumbrera a mi camino.","r":"Salmos 119:105","k":"guia"},{"t":"Los que sembraron con lágrimas, con regocijo segarán.","r":"Salmos 126:5","k":"esperanza"},{"t":"Jehová cumplirá por mí: tu misericordia, oh Jehová, es para siempre; no dejarás la obra de tus manos.","r":"Salmos 138:8","k":"esperanza"},{"t":"Cercano está Jehová a todos los que le invocan, a todos los que le invocan de veras.","r":"Salmos 145:18","k":"consuelo"},{"t":"Jehová dará fortaleza a su pueblo: Jehová bendecirá a su pueblo en paz.","r":"Salmos 29:11","k":"paz"},{"t":"Esforzaos todos vosotros los que esperáis en Jehová, y tome vuestro corazón aliento.","r":"Salmos 31:24","k":"fuerza"},{"t":"¡Cuán ilustre, oh Dios, es tu misericordia! Por eso los hijos de los hombres se amparan bajo la sombra de tus alas.","r":"Salmos 36:7","k":"amor"},{"t":"Por Jehová son ordenados los pasos del hombre, y aprueba su camino. Cuando cayere, no quedará postrado; porque Jehová sostiene su mano.","r":"Salmos 37:23-24","k":"guia"},{"t":"Desde el cabo de la tierra clamaré a ti, cuando mi corazón desmayare: a la peña más alta que yo me conduzcas.","r":"Salmos 61:2","k":"fuerza"},{"t":"Porque tú, Señor, eres bueno y perdonador, y grande en misericordia para con todos los que te invocan.","r":"Salmos 86:5","k":"amor"},{"t":"Aguarda a Jehová; esfuerzate, y aliéntese tu corazón: sí, espera a Jehová.","r":"Salmos 27:14","k":"esperanza"},{"t":"El ángel de Jehová acampa en derredor de los que le temen, y los defiende.","r":"Salmos 34:7","k":"angeles"},{"t":"Alabad a Jehová desde los cielos: alabadle en las alturas. Alabadle, vosotros todos sus ángeles: alabadle, vosotros todos sus ejércitos.","r":"Salmos 148:1-2","k":"angeles"},{"t":"Los cielos cuentan la gloria de Dios, y la expansión denuncia la obra de sus manos.","r":"Salmos 19:1","k":"naturaleza"},{"t":"¡Cuán muchas son tus obras, oh Jehová! Hiciste todas ellas con sabiduría: la tierra está llena de tus beneficios.","r":"Salmos 104:24","k":"naturaleza"},{"t":"Mas los que esperan a Jehová tendrán nuevas fuerzas; levantarán las alas como águilas; correrán, y no se cansarán; caminarán, y no se fatigarán.","r":"Isaías 40:31","k":"fuerza"},{"t":"No temas, que yo soy contigo; no desmayes, que yo soy tu Dios que te esfuerzo: siempre te ayudaré, siempre te sustentaré con la diestra de mi justicia.","r":"Isaías 41:10","k":"fuerza"},{"t":"Cuando pasares por las aguas, yo seré contigo; y por los ríos, no te anegarán. Cuando pasares por el fuego, no te quemarás, ni la llama arderá en ti.","r":"Isaías 43:2","k":"proteccion"},{"t":"Tú le guardarás en completa paz, cuyo pensamiento en ti persevera; porque en ti se ha confiado.","r":"Isaías 26:3","k":"paz"},{"t":"El da esfuerzo al cansado, y multiplica las fuerzas al que no tiene ningunas.","r":"Isaías 40:29","k":"fuerza"},{"t":"No temas, porque yo te redimí; te puse nombre, mío eres tú.","r":"Isaías 43:1","k":"amor"},{"t":"Porque los montes se moverán, y los collados temblarán; mas no se apartará de ti mi misericordia, ni el pacto de mi paz vacilará.","r":"Isaías 54:10","k":"amor"},{"t":"Porque con alegría saldréis, y con paz seréis vueltos.","r":"Isaías 55:12","k":"naturaleza"},{"t":"Porque así dijo el Señor Jehová, el Santo de Israel: En descanso y en reposo seréis salvos; en quietud y en confianza será vuestra fortaleza.","r":"Isaías 30:15","k":"paz"},{"t":"Porque un niño nos es nacido, hijo nos es dado; y el principado sobre su hombro: y llamaráse su nombre Admirable, Consejero, Dios fuerte, Padre eterno, Príncipe de paz.","r":"Isaías 9:6","k":"navidad"},{"t":"Levántate, resplandece; que ha venido tu lumbre, y la gloria de Jehová ha nacido sobre ti.","r":"Isaías 60:1","k":"esperanza"},{"t":"Porque yo sé los pensamientos que tengo acerca de vosotros, dice Jehová, pensamientos de paz, y no de mal, para daros el fin que esperáis.","r":"Jeremías 29:11","k":"esperanza"},{"t":"Jehová se manifestó a mí ya mucho tiempo há, diciendo: Con amor eterno te he amado; por tanto te soporté con misericordia.","r":"Jeremías 31:3","k":"amor"},{"t":"Bendito el varón que se fía en Jehová, y cuya confianza es Jehová. Porque él será como el árbol plantado junto a las aguas.","r":"Jeremías 17:7-8","k":"naturaleza"},{"t":"Clama a mí, y te responderé, y te enseñaré cosas grandes y dificultosas que tú no sabes.","r":"Jeremías 33:3","k":"guia"},{"t":"Mira que te mando que te esfuerces y seas valiente: no temas ni desmayes, porque Jehová tu Dios será contigo en donde quiera que fueres.","r":"Josué 1:9","k":"fuerza"},{"t":"Fíate de Jehová de todo tu corazón, y no estribes en tu prudencia. Reconócelo en todos tus caminos, y él enderezará tus veredas.","r":"Proverbios 3:5-6","k":"guia"},{"t":"Encomienda a Jehová tus obras, y tus pensamientos serán afirmados.","r":"Proverbios 16:3","k":"guia"},{"t":"Sobre toda cosa guardada guarda tu corazón; porque de él mana la vida.","r":"Proverbios 4:23","k":"guia"},{"t":"Torre fuerte es el nombre de Jehová: a él correrá el justo, y será levantado.","r":"Proverbios 18:10","k":"proteccion"},{"t":"Venid a mí todos los que estáis trabajados y cargados, que yo os haré descansar.","r":"Mateo 11:28","k":"consuelo"},{"t":"Así que, no os congojéis por el día de mañana; que el día de mañana traerá su fatiga: basta al día su afán.","r":"Mateo 6:34","k":"paz"},{"t":"Vosotros sois la luz del mundo: una ciudad asentada sobre un monte no se puede esconder.","r":"Mateo 5:14","k":"luz"},{"t":"Mirad las aves del cielo, que no siembran, ni siegan, ni allegan en alfolíes; y vuestro Padre celestial las alimenta. ¿No sois vosotros mucho mejores que ellas?","r":"Mateo 6:26","k":"naturaleza"},{"t":"He aquí, yo estoy con vosotros todos los días, hasta el fin del mundo. Amén.","r":"Mateo 28:20","k":"compania"},{"t":"Bienaventurados los que lloran: porque ellos recibirán consolación.","r":"Mateo 5:4","k":"consuelo"},{"t":"Pedid, y se os dará; buscad, y hallaréis; llamad, y se os abrirá.","r":"Mateo 7:7","k":"esperanza"},{"t":"He aquí la virgen concebirá y parirá un hijo, y llamarás su nombre Emmanuel, que declarado, es: Con nosotros Dios.","r":"Mateo 1:23","k":"navidad"},{"t":"La paz os dejo, mi paz os doy: no como el mundo la da, yo os la doy. No se turbe vuestro corazón, ni tenga miedo.","r":"Juan 14:27","k":"paz"},{"t":"Estas cosas os he hablado, para que en mí tengáis paz. En el mundo tendréis aflicción: mas confiad, yo he vencido al mundo.","r":"Juan 16:33","k":"fuerza"},{"t":"Yo soy la luz del mundo: el que me sigue, no andará en tinieblas, mas tendrá la lumbre de la vida.","r":"Juan 8:12","k":"luz"},{"t":"Porque de tal manera amó Dios al mundo, que ha dado a su Hijo unigénito, para que todo aquel que en él cree, no se pierda, mas tenga vida eterna.","r":"Juan 3:16","k":"amor"},{"t":"Este es mi mandamiento: Que os améis los unos a los otros, como yo os he amado.","r":"Juan 15:12","k":"amor"},{"t":"No se turbe vuestro corazón: creéis en Dios, creed también en mí.","r":"Juan 14:1","k":"paz"},{"t":"Y la luz en las tinieblas resplandece; mas las tinieblas no la comprendieron.","r":"Juan 1:5","k":"luz"},{"t":"Y sabemos que a los que a Dios aman, todas las cosas les ayudan a bien, es a saber, a los que conforme al propósito son llamados.","r":"Romanos 8:28","k":"esperanza"},{"t":"¿Pues qué diremos a esto? Si Dios por nosotros, ¿quién contra nosotros?","r":"Romanos 8:31","k":"fuerza"},{"t":"Y el Dios de esperanza os llene de todo gozo y paz creyendo, para que abundéis en esperanza por la virtud del Espíritu Santo.","r":"Romanos 15:13","k":"esperanza"},{"t":"Gozosos en la esperanza; sufridos en la tribulación; constantes en la oración.","r":"Romanos 12:12","k":"esperanza"},{"t":"Por nada estéis afanosos; sino sean notorias vuestras peticiones delante de Dios en toda oración y ruego, con hacimiento de gracias. Y la paz de Dios, que sobrepuja todo entendimiento, guardará vuestros corazones y vuestros entendimientos en Cristo Jesús.","r":"Filipenses 4:6-7","k":"paz"},{"t":"Todo lo puedo en Cristo que me fortalece.","r":"Filipenses 4:13","k":"fuerza"},{"t":"Mi Dios, pues, suplirá todo lo que os falta conforme a sus riquezas en gloria en Cristo Jesús.","r":"Filipenses 4:19","k":"bendicion"},{"t":"Estando confiado de esto, que el que comenzó en vosotros la buena obra, la perfeccionará.","r":"Filipenses 1:6","k":"esperanza"},{"t":"Gozaos en el Señor siempre: otra vez digo: Que os gocéis.","r":"Filipenses 4:4","k":"alegria"},{"t":"Y me ha dicho: Bástate mi gracia; porque mi potencia en la flaqueza se perfecciona.","r":"2 Corintios 12:9","k":"fuerza"},{"t":"Por tanto, no desmayamos: antes aunque este nuestro hombre exterior se va desgastando, el interior empero se renueva de día en día.","r":"2 Corintios 4:16","k":"esperanza"},{"t":"Echando toda vuestra solicitud en él, porque él tiene cuidado de vosotros.","r":"1 Pedro 5:7","k":"consuelo"},{"t":"Es por la misericordia de Jehová que no somos consumidos, porque nunca decayeron sus misericordias. Nuevas son cada mañana; grande es tu fidelidad.","r":"Lamentaciones 3:22-23","k":"esperanza"},{"t":"Jehová en medio de ti, poderoso, él salvará; gozaráse sobre ti con alegría, callará de amor, se regocijará sobre ti con cantar.","r":"Sofonías 3:17","k":"amor"},{"t":"Jehová te bendiga, y te guarde: Haga resplandecer Jehová su rostro sobre ti, y haya de ti misericordia: Jehová alce a ti su rostro, y ponga en ti paz.","r":"Números 6:24-26","k":"bendicion"},{"t":"Y Jehová es el que va delante de ti; él será contigo, no te dejará, ni te desamparará; no temas, ni te intimides.","r":"Deuteronomio 31:8","k":"compania"},{"t":"No te desampararé, ni te dejaré.","r":"Hebreos 13:5","k":"compania"},{"t":"Es pues la fe la sustancia de las cosas que se esperan, la demostración de las cosas que no se ven.","r":"Hebreos 11:1","k":"fe"},{"t":"Mas el ángel les dijo: No temáis; porque he aquí os doy nuevas de gran gozo, que será para todo el pueblo: Que os ha nacido hoy, en la ciudad de David, un Salvador, que es Cristo el Señor.","r":"Lucas 2:10-11","k":"navidad"},{"t":"Y repentinamente fue con el ángel una multitud de los ejércitos celestiales, que alababan a Dios, y decían: Gloria en las alturas a Dios, y en la tierra paz, buena voluntad para con los hombres.","r":"Lucas 2:13-14","k":"navidad"},{"t":"Porque ninguna cosa es imposible para Dios.","r":"Lucas 1:37","k":"fe"},{"t":"Entonces el ángel le dijo: María, no temas, porque has hallado gracia cerca de Dios.","r":"Lucas 1:30","k":"angeles"},{"t":"Bueno es Jehová para fortaleza en el día de la angustia; y conoce a los que en él confían.","r":"Nahum 1:7","k":"proteccion"},{"t":"Y ahora permanecen la fe, la esperanza, y la caridad, estas tres: empero la mayor de ellas es la caridad.","r":"1 Corintios 13:13","k":"amor"},{"t":"Todas vuestras cosas sean hechas con caridad.","r":"1 Corintios 16:14","k":"amor"},{"t":"Y a Aquel que es poderoso para hacer todas las cosas mucho más abundantemente de lo que pedimos o entendemos.","r":"Efesios 3:20","k":"esperanza"},{"t":"Y la paz de Dios gobierne en vuestros corazones, a la cual asimismo sois llamados en un cuerpo; y sed agradecidos.","r":"Colosenses 3:15","k":"paz"},{"t":"Porque no nos ha dado Dios el espíritu de temor, sino el de fortaleza, y de amor, y de templanza.","r":"2 Timoteo 1:7","k":"fuerza"},{"t":"Y si alguno de vosotros tiene falta de sabiduría, demándela a Dios, el cual da a todos abundantemente, y no zahiere; y le será dada.","r":"Santiago 1:5","k":"guia"},{"t":"Nosotros le amamos a él, porque él nos amó primero.","r":"1 Juan 4:19","k":"amor"},{"t":"Jehová peleará por vosotros, y vosotros estaréis quedos.","r":"Éxodo 14:14","k":"paz"},{"t":"He aquí yo envío el Angel delante de ti para que te guarde en el camino, y te introduzca en el lugar que yo he preparado.","r":"Éxodo 23:20","k":"angeles"},{"t":"Para todas las cosas hay sazón, y todo lo que se quiere debajo del cielo, tiene su tiempo.","r":"Eclesiastés 3:1","k":"esperanza"},{"t":"Jehová el Señor es mi fortaleza, el cual pondrá mis pies como de ciervas, y me hará andar sobre mis alturas.","r":"Habacuc 3:19","k":"fuerza"},{"t":"No nos cansemos, pues, de hacer bien; que a su tiempo segaremos, si no hubiéremos desmayado.","r":"Gálatas 6:9","k":"esperanza"},{"t":"Estad siempre gozosos. Orad sin cesar. Dad gracias en todo; porque esta es la voluntad de Dios para con vosotros en Cristo Jesús.","r":"1 Tesalonicenses 5:16-18","k":"gratitud"},{"t":"Y limpiará Dios toda lágrima de los ojos de ellos; y la muerte no será más; y no habrá más llanto, ni clamor, ni dolor: porque las primeras cosas son pasadas.","r":"Apocalipsis 21:4","k":"consuelo"},{"t":"Porque he aquí ha pasado el invierno, hase mudado, la lluvia se fue; Hanse mostrado las flores en la tierra, el tiempo de la canción es venido, y en nuestro país se ha oído la voz de la tórtola.","r":"Cantares 2:11-12","k":"naturaleza"},{"t":"Y Jesús le dijo: Si puedes creer, al que cree todo es posible.","r":"Marcos 9:23","k":"fe"},{"t":"Por tanto, os digo que todo lo que orando pidiereis, creed que lo recibiréis, y os vendrá.","r":"Marcos 11:24","k":"fe"},{"t":"Con sus plumas te cubrirá, y debajo de sus alas estarás seguro: escudo y adarga es su verdad.","r":"Salmos 91:4","k":"proteccion"}];
+const FRASES = ["Hoy no tienes que tener todas las respuestas. Solo da el siguiente paso; Dios ya va delante de ti.","Lo que hoy te pesa, mañana será testimonio. No estás solo en esto.","Respira hondo. Eres amado, eres cuidado y eres visto, incluso en los días callados.","Hay ángeles que no hacen ruido: te sostienen sin que te des cuenta.","Tu historia todavía se está escribiendo, y Quien la escribe es bueno.","Que tu corazón descanse hoy. No todo depende de ti.","Así como el sol vuelve cada mañana, también vuelve la esperanza.","Dios no se ha olvidado de ti. Tu nombre está escrito en Su corazón.","La calma también es fe. Quédate quieto un momento y escucha.","Las flores no se apresuran y aun así florecen a tiempo. Tú también.","Eres más fuerte de lo que crees y más amado de lo que imaginas.","Esta señal llegó a ti porque hoy la necesitabas. Recíbela con el corazón abierto.","Donde tú ves un final, Dios está preparando un comienzo.","Agradece lo pequeño: un café caliente, una risa, un abrazo. Ahí también está Dios.","Hoy alguien está orando por ti.","Tus lágrimas no se pierden; cada una es vista y tenida en cuenta.","No mires solo el camino que falta, mira todo lo que ya caminaste de Su mano.","Que la paz que no se explica llene tu casa hoy.","El cielo sigue abierto para ti. Habla, Él escucha.","Sé luz para alguien hoy. A veces una palabra amable cambia un día entero.","Las tormentas no duran para siempre; el arcoíris también es promesa.","Descansa. Mañana Su misericordia será nueva otra vez.","No tienes que ser perfecto para ser amado. Ya lo eres.","Pide, confía y suelta. Lo que es para ti llegará a su tiempo.","Mira al cielo un momento: Quien sostiene las estrellas también te sostiene a ti.","Que tus pasos de hoy sean ligeros y tu corazón tranquilo.","La fe no quita la noche, pero te recuerda que el amanecer viene.","Eres un regalo para quienes te rodean, aunque a veces no lo notes.","Deja en manos de Dios lo que no puedes cambiar y pon amor en lo que sí.","Hoy es un buen día para empezar de nuevo.","En el silencio también se ora. En el silencio también se sana.","Como el árbol junto al río, echa raíces en lo que te da vida.","Tu valor no depende de lo que haces, sino de Quien te creó.","Que en esta Navidad la luz de Belén encienda algo nuevo en ti.","El mejor regalo ya fue dado: un amor que nació para quedarse contigo.","Hay alegría guardada para ti más adelante. Sigue caminando.","Aunque no lo veas, Él está obrando a tu favor.","Cuida tu corazón: de él brota todo lo bueno que hay en ti.","Cada mañana es una carta de amor que dice: «sigo contigo».","Que tu hogar sea un lugar de paz, risas y bendición."];
+const TEMAS = {paz:'Paz',fuerza:'Fortaleza',consuelo:'Consuelo',esperanza:'Esperanza',proteccion:'Protección',angeles:'Ángeles',amor:'Amor',alegria:'Alegría',guia:'Guía',gratitud:'Gratitud',bendicion:'Bendición',naturaleza:'Creación',luz:'Luz',compania:'Compañía',fe:'Fe',navidad:'Navidad'};
+const D = Object.assign({para:'',de:'',dedicatoria:'',navidad:true,frases:true,temas:[]}, JSON.parse(document.getElementById('senal-data').textContent || '{}'));
+const $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e) { return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
+const KEY = 'senal:' + location.pathname;
+
+/* ---- hora del día → cielo ---- */
+const h = new Date().getHours();
+document.body.classList.add(h >= 20 || h < 5 ? 'night' : h < 9 ? 'dawn' : h < 16 ? 'day' : 'dusk');
+const meta = document.querySelector('meta[name=theme-color]');
+meta.content = getComputedStyle(document.body).getPropertyValue('--s4').trim() || '#c9d9ec';
+
+/* ---- nombre ---- */
+const nombre = (D.para || '').trim();
+if (nombre) { $('para').textContent = 'Para ' + nombre; document.title = 'Una señal para ' + nombre; } else $('para').hidden = true;
+
+/* ---- elegir mensaje: distinto cada vez, sin repetir los últimos ---- */
+let pool = VERSOS.map((v,i) => ({tipo:'v', i, w: (!D.temas.length || D.temas.includes(v.k)) ? 1 : .15}));
+if (D.temas.length && !pool.some(p => p.w === 1)) pool.forEach(p => p.w = 1);
+if (D.navidad) pool.forEach(p => { if (VERSOS[p.i].k === 'navidad') p.w *= 2.5; });
+if (D.frases) FRASES.forEach((f,i) => pool.push({tipo:'f', i, w:.45}));
+const seen = store.get(KEY) || [];
+function pick(){
+  const recent = new Set(seen.slice(-Math.min(40, Math.floor(pool.length*.6))));
+  let cand = pool.filter(p => !recent.has(p.tipo + p.i));
+  if (!cand.length) cand = pool;
+  let r = Math.random() * cand.reduce((a,p) => a + p.w, 0);
+  for (const p of cand) { r -= p.w; if (r <= 0) return p; }
+  return cand[cand.length-1];
+}
+function show(p){
+  seen.push(p.tipo + p.i); while (seen.length > 80) seen.shift(); store.set(KEY, seen);
+  const v = $('verse'), ref = $('ref'), tag = $('tag');
+  const text = p.tipo === 'v' ? VERSOS[p.i].t : FRASES[p.i];
+  v.classList.toggle('long', text.length > 170);
+  const words = text.split(' '); words[0] = '«' + words[0]; words[words.length-1] += '»';
+  v.innerHTML = words.map(w => `<span>${w.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</span>`).join(' ');
+  ref.textContent = p.tipo === 'v' ? VERSOS[p.i].r : (nombre ? 'Para ti, ' + nombre : 'Para ti');
+  tag.textContent = p.tipo === 'v' ? (TEMAS[VERSOS[p.i].k] || '') : 'Palabras de aliento';
+  [ref, tag].forEach(e => e.classList.remove('on'));
+  const spans = [...v.querySelectorAll('span')];
+  if (reduce) { spans.forEach(s => s.classList.add('on')); ref.classList.add('on'); tag.classList.add('on'); return; }
+  spans.forEach((s,k) => setTimeout(() => s.classList.add('on'), 250 + k * 70));
+  setTimeout(() => { ref.classList.add('on'); tag.classList.add('on'); }, 450 + spans.length * 70);
+  current = p;
+}
+let current = null;
+$('again').addEventListener('click', () => { burst(); show(pick()); });
+$('share').addEventListener('click', () => {
+  if (!current) return;
+  const text = current.tipo === 'v' ? `«${VERSOS[current.i].t}» — ${VERSOS[current.i].r}` : `«${FRASES[current.i]}»`;
+  if (navigator.share) navigator.share({title:'Una señal para ti', text}).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => { $('share').style.transform = 'scale(1.12)'; setTimeout(() => $('share').style.transform = '', 400); });
+});
+
+/* ---- portada de regalo (solo la primera vez en este celular) ---- */
+const opened = D._preview ? false : store.get(KEY + ':abierto');
+if ((D.de || D.dedicatoria) && !opened) {
+  $('giftFrom').textContent = D.navidad ? (D.de ? 'Un regalo de Navidad de ' + D.de : 'Un regalo de Navidad') : (D.de ? 'Un regalo de ' + D.de : 'Un regalo para ti');
+  $('giftTitle').textContent = nombre ? 'Para ' + nombre : 'Para ti';
+  $('giftMsg').textContent = D.dedicatoria || 'Cada vez que acerques tu celular a esta tarjeta, recibirás una señal distinta: una palabra de Dios para tu día.';
+  $('gift').classList.remove('hide'); document.body.classList.add('gifting');
+  $('openGift').addEventListener('click', () => { store.set(KEY + ':abierto', 1); $('gift').classList.add('hide'); document.body.classList.remove('gifting'); burst(); show(pick()); });
+  $('openGift').focus();
+} else show(pick());
+
+/* ---- nubes ---- */
+(() => {
+  const box = $('clouds'), n = innerWidth < 600 ? 5 : 8;
+  for (let k = 0; k < n; k++) {
+    const c = document.createElement('div'); c.className = 'cloud';
+    const w = 160 + Math.random() * 260, top = 4 + Math.random() * 46;
+    c.style.cssText = `top:${top}vh;width:${w}px;height:${w*.42}px;animation-duration:${90 + Math.random()*120}s;animation-delay:${-Math.random()*200}s;opacity:${.35 + Math.random()*.45}`;
+    for (let j = 0; j < 4; j++) { const b = document.createElement('i'); const s = w * (.35 + Math.random()*.3);
+      b.style.cssText = `width:${s}px;height:${s*.8}px;left:${j*w*.2}px;top:${(Math.random()*.3)*w*.42}px`; c.appendChild(b); }
+    box.appendChild(c);
+  }
+})();
+
+/* ---- estrellas (de noche) ---- */
+(() => {
+  const cv = $('stars'), x = cv.getContext('2d'); const fit = () => { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; };
+  fit(); const S = Array.from({length: 140}, () => ({x:Math.random(), y:Math.random()*.7, r:Math.random()*1.3+.3, p:Math.random()*6}));
+  const draw = t => { x.clearRect(0,0,cv.width,cv.height); S.forEach(s => { x.globalAlpha = .45 + .45*Math.sin(t/1400 + s.p); x.fillStyle = '#fff';
+    x.beginPath(); x.arc(s.x*cv.width, s.y*cv.height, s.r*devicePixelRatio, 0, 7); x.fill(); }); if (!reduce) requestAnimationFrame(draw); };
+  if (document.body.classList.contains('night')) requestAnimationFrame(draw);
+  addEventListener('resize', fit);
+})();
+
+/* ---- luces, plumas y nieve ---- */
+const cv = $('fx'), cx = cv.getContext('2d'); let W, H, P = [];
+const fitFx = () => { W = cv.width = innerWidth * devicePixelRatio; H = cv.height = innerHeight * devicePixelRatio; };
+fitFx(); addEventListener('resize', fitFx);
+const dpr = devicePixelRatio || 1;
+function spawn(kind, y){
+  if (kind === 'mote') return {k:kind, x:Math.random()*W, y: y ?? H*(.3+Math.random()*.7), r:(1+Math.random()*2.2)*dpr, vx:(Math.random()-.5)*.15*dpr, vy:-(.1+Math.random()*.25)*dpr, a:0, life:0, max:600+Math.random()*700};
+  if (kind === 'feather') return {k:kind, x:Math.random()*W, y: y ?? -30*dpr, s:(10+Math.random()*10)*dpr, vy:(.25+Math.random()*.3)*dpr, sw:Math.random()*6, rot:Math.random()*6, a:.75};
+  return {k:'snow', x:Math.random()*W, y: y ?? -10, r:(1+Math.random()*2.4)*dpr, vy:(.4+Math.random()*.8)*dpr, sw:Math.random()*6, a:.8};
+}
+for (let k = 0; k < 26; k++) P.push(spawn('mote', Math.random()*H));
+for (let k = 0; k < 3; k++) P.push(spawn('feather', Math.random()*H));
+if (D.navidad) for (let k = 0; k < 55; k++) P.push(spawn('snow', Math.random()*H));
+function feather(p){
+  cx.save(); cx.translate(p.x, p.y); cx.rotate(Math.sin(p.rot)*.6 + .4); cx.globalAlpha = p.a;
+  const s = p.s; const g = cx.createLinearGradient(0,-s,0,s); g.addColorStop(0,'rgba(255,255,255,.95)'); g.addColorStop(1,'rgba(255,255,255,.55)');
+  cx.fillStyle = g; cx.beginPath(); cx.moveTo(0,-s); cx.bezierCurveTo(s*.45,-s*.5, s*.42,s*.45, 0,s); cx.bezierCurveTo(-s*.42,s*.45,-s*.45,-s*.5,0,-s); cx.fill();
+  cx.strokeStyle = 'rgba(200,190,170,.7)'; cx.lineWidth = .8*dpr; cx.beginPath(); cx.moveTo(0,-s*.9); cx.lineTo(0,s*1.25); cx.stroke(); cx.restore();
+}
+function burst(){ if (reduce) return; for (let k = 0; k < 22; k++) { const m = spawn('mote', H*(.45+Math.random()*.2)); m.x = W/2 + (Math.random()-.5)*W*.5; m.vy = -(.4+Math.random()*.9)*dpr; m.vx = (Math.random()-.5)*.8*dpr; m.max = 220+Math.random()*200; m.gold = true; P.push(m); } }
+function tick(){
+  cx.clearRect(0,0,W,H);
+  for (let k = P.length-1; k >= 0; k--) { const p = P[k];
+    if (p.k === 'mote') { p.life++; p.x += p.vx; p.y += p.vy; p.a = Math.min(1, p.life/90) * Math.min(1, (p.max-p.life)/120);
+      const g = cx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*4); const c = p.gold ? '255,226,150' : '255,252,235';
+      g.addColorStop(0,`rgba(${c},${.9*p.a})`); g.addColorStop(1,`rgba(${c},0)`); cx.fillStyle = g; cx.beginPath(); cx.arc(p.x,p.y,p.r*4,0,7); cx.fill();
+      if (p.life > p.max) { if (p.gold) P.splice(k,1); else P[k] = spawn('mote'); } }
+    else if (p.k === 'feather') { p.sw += .012; p.rot += .01; p.y += p.vy; p.x += Math.sin(p.sw)*.6*dpr; feather(p); if (p.y > H + 40*dpr) P[k] = spawn('feather'); }
+    else { p.sw += .02; p.y += p.vy; p.x += Math.sin(p.sw)*.4*dpr; cx.globalAlpha = p.a; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(p.x,p.y,p.r,0,7); cx.fill(); cx.globalAlpha = 1; if (p.y > H) P[k] = spawn('snow'); }
+  }
+  requestAnimationFrame(tick);
+}
+if (!reduce) requestAnimationFrame(tick);
+</script>
+</body>
+</html>

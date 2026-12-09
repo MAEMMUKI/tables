@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Señales · editor de regalos</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f5f2ee;--paper:#fffdfa;--ink:#2b2a3a;--soft:#6e6a7c;--line:#e7e1d8;--gold:#b8924a;--sky:#c9d8ec;--ok:#2f7a5a;--bad:#b4472c}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Jost",system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#dfe8f4 0%,#f5f2ee 320px)}
+.wrap{max-width:1120px;margin:0 auto;padding:34px 20px 70px}
+h1{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:40px;margin:0}
+h1 i{color:var(--gold)}
+.intro{color:var(--soft);max-width:680px;line-height:1.55;margin:6px 0 26px}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:30px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.pv{position:static!important}}
+.pv{position:sticky;top:16px}
+.phone{width:320px;height:660px;margin:0 auto;border-radius:44px;border:9px solid #1d1c24;overflow:hidden;box-shadow:0 30px 60px -30px rgba(30,30,70,.5);background:#000}
+.phone iframe{width:100%;height:100%;border:0;display:block}
+.pv p{text-align:center;color:var(--soft);font-size:13px}
+.pv .row{justify-content:center}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:16px;display:grid;gap:14px}
+.panel h2{margin:0;font-family:"Cormorant Garamond",serif;font-weight:500;font-size:25px}
+.panel.hl{border-color:#d9c79f;box-shadow:0 0 0 3px #f3ead6 inset}
+label.f{display:grid;gap:6px;font-size:14px;font-weight:500}
+label.f small{font-weight:400;color:var(--soft)}
+input[type=text],input[type=password],textarea,select{font:inherit;font-size:15px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 13px;width:100%}
+textarea{resize:vertical;min-height:84px}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #c9b27f;outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.two{grid-template-columns:1fr}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:600 14.5px "Jost",sans-serif;border:0;border-radius:999px;padding:12px 20px;cursor:pointer;background:var(--ink);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);padding:10px 16px;font-weight:500}
+.btn.sm{padding:7px 12px;font-size:13px}
+.btn.danger{background:transparent;color:var(--bad);border:1px solid var(--line);padding:10px 16px;font-weight:500}
+.btn:disabled{opacity:.55;cursor:wait}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:14px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:7px 13px;cursor:pointer}
+.chip[aria-pressed=true]{background:#2b2a3a;color:#fff;border-color:#2b2a3a}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px}
+.sw small{display:block;color:var(--soft);font-size:13px}
+.toggle{appearance:none;width:46px;height:27px;border-radius:999px;background:#d8d3ca;position:relative;cursor:pointer;flex:none;margin:0}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:left .15s}
+.toggle:checked{background:var(--gold)}.toggle:checked::after{left:22px}
+.list{display:grid;gap:8px;max-height:320px;overflow:auto}
+.item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;text-align:left;font:inherit;width:100%;color:inherit}
+.item[aria-current=true]{border-color:var(--gold);background:#fbf6ea}
+.item b{flex:1;font-weight:500}
+.dot{width:9px;height:9px;border-radius:50%;background:#d0c9bd;flex:none}.dot.ok{background:var(--ok)}
+.msg{font-size:14px;font-weight:500}.msg.ok{color:var(--ok)}.msg.err{color:var(--bad)}
+.link{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#f7f3ec;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.link a{flex:1;min-width:0;word-break:break-all;color:#6b4f1d;font-size:14px}
+.link[hidden],.msg[hidden]{display:none}
+.tip{font-size:13.5px;color:var(--soft);line-height:1.5}
+details summary{cursor:pointer;font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Señales <i>✦</i></h1>
+  <p class="intro">Regalos con tarjeta NFC: cada vez que la persona acerca su celular, recibe una señal distinta — un versículo, un salmo o una palabra de aliento — con su nombre, en un cielo que cambia según la hora del día.</p>
+
+  <div class="layout">
+    <div class="pv">
+      <div class="phone"><iframe id="screen" title="Vista previa"></iframe></div>
+      <p>Así lo verá al acercar el celular.</p>
+      <div class="row"><button class="btn ghost sm" type="button" id="reload">Ver otra señal</button><button class="btn ghost sm" type="button" id="showGift">Ver la portada del regalo</button></div>
+    </div>
+
+    <div>
+      <section class="panel">
+        <div class="row" style="justify-content:space-between"><h2>Mis regalos</h2><div class="row"><button class="btn ghost sm" type="button" id="newOne">+ Nuevo</button><button class="btn ghost sm" type="button" id="dupOne">Duplicar</button></div></div>
+        <div class="list" id="list"></div>
+        <details><summary>Agregar varios nombres de una vez</summary>
+          <div style="display:grid;gap:10px;margin-top:10px">
+            <textarea id="bulk" placeholder="Un nombre por línea&#10;María&#10;Don Jaime&#10;Tía Rosa"></textarea>
+            <div class="row"><button class="btn ghost sm" type="button" id="bulkAdd">Crear regalos</button><span class="tip">Usan los mismos ajustes del regalo que tienes abierto.</span></div>
+          </div>
+        </details>
+      </section>
+
+      <section class="panel hl">
+        <h2>Para quién es</h2>
+        <div class="two">
+          <label class="f">Nombre de la persona<input type="text" id="para" maxlength="40" placeholder="Ej. María"></label>
+          <label class="f">De parte de <small>opcional</small><input type="text" id="de" maxlength="40" placeholder="Ej. Mariana y Mike"></label>
+        </div>
+        <label class="f">Dedicatoria <small>opcional · sale la primera vez que la abre</small><textarea id="dedicatoria" maxlength="320" placeholder="Ej. Para que nunca te falte una palabra de Dios en tu día. Te queremos mucho."></textarea></label>
+        <label class="f">Dirección del link <small id="linkHint"></small><input type="text" id="slug" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+      </section>
+
+      <section class="panel">
+        <h2>Qué recibe</h2>
+        <div class="sw"><span>Ambiente de Navidad<small>nieve suave y más versículos del nacimiento de Jesús</small></span><input type="checkbox" class="toggle" id="navidad"></div>
+        <div class="sw"><span>Incluir palabras de aliento<small>40 frases bonitas, además de los versículos</small></span><input type="checkbox" class="toggle" id="frases"></div>
+        <div><p style="margin:0 0 8px;font-size:14px;font-weight:500">Temas preferidos <span class="tip">· si no eliges ninguno, salen de todos</span></p><div class="chips" id="temas"></div></div>
+        <p class="tip">123 versículos y salmos de la Reina-Valera 1909 (dominio público). Nunca sale el mismo dos veces seguidas.</p>
+      </section>
+
+      <section class="panel hl">
+        <h2>Publicar</h2>
+        <div class="row"><button class="btn" type="button" id="publish">Publicar este regalo</button><button class="btn ghost" type="button" id="publishAll">Publicar todos los pendientes</button><button class="btn danger" type="button" id="del">Borrar</button></div>
+        <span class="msg" id="pubMsg" hidden></span>
+        <div class="link" id="linkBox" hidden><a id="pubLink" href="#" target="_blank" rel="noopener"></a><button class="btn ghost sm" type="button" id="copy">Copiar link</button></div>
+        <p class="tip">Graba ese link en la tarjeta NFC. Si después cambias algo y publicas otra vez, el link sigue igual.</p>
+      </section>
+
+      <section class="panel">
+        <h2>Nube y GitHub</h2>
+        <p class="tip">Usa la misma conexión y la misma clave de la nube que los editores de mesas y tarjetas.</p>
+        <div class="two">
+          <label class="f">Usuario de GitHub<input type="text" id="ghUser" autocapitalize="off" spellcheck="false"></label>
+          <label class="f">Repositorio de las páginas<input type="text" id="ghRepo" autocapitalize="off" spellcheck="false"></label>
+        </div>
+        <label class="f">Token <small>se guarda solo en este aparato</small><input type="password" id="ghToken" autocomplete="off" placeholder="github_pat_..."></label>
+        <label class="f">Clave de la nube<input type="password" id="nubePass" autocomplete="new-password"></label>
+        <div class="row"><button class="btn ghost" type="button" id="nubeSave">Guardar en la nube</button><button class="btn ghost" type="button" id="nubeLoad">Traer de la nube</button></div>
+        <span class="msg" id="nubeMsg" hidden></span>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script src="nube.js?v=1"></script>
+<script>
+const TEMAS = {paz:'Paz',fuerza:'Fortaleza',consuelo:'Consuelo',esperanza:'Esperanza',proteccion:'Protección',angeles:'Ángeles',amor:'Amor',alegria:'Alegría',guia:'Guía',gratitud:'Gratitud',bendicion:'Bendición',naturaleza:'Creación',fe:'Fe',navidad:'Navidad'};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slugify = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40) || 'senal';
+const RESERVED = ['tables','webs.b','en','clientes','factura','oasis','jarana','jarana-resenas','t','index','404'];
+
+const KEY = 'maemukiSenales', GHKEY = 'maemukiEditor';
+let DB = {current:null, gifts:{}};
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.gifts) DB = s; } catch(e) {}
+let GH = {user:'maemmuki', repo:'tables', token:'', cardRepo:''};
+try { const e = JSON.parse(localStorage.getItem(GHKEY)); if (e && e.gh) GH = Object.assign(GH, e.gh); } catch(e) {}
+const pageRepo = () => (GH.cardRepo || (String(GH.user||'').toLowerCase() + '.github.io')).trim();
+const userSite = () => pageRepo().toLowerCase() === String(GH.user||'').toLowerCase() + '.github.io';
+const linkOf = slug => userSite() ? `https://${String(GH.user).toLowerCase()}.github.io/${slug}/` : `https://${String(GH.user).toLowerCase()}.github.io/${pageRepo()}/${slug}/`;
+const saveGH = () => { try { const e = JSON.parse(localStorage.getItem(GHKEY)) || {}; e.gh = Object.assign(e.gh || {}, GH); localStorage.setItem(GHKEY, JSON.stringify(e)); } catch(e) {} };
+const blank = (para) => ({para: para || '', de:'', dedicatoria:'', navidad:true, frases:true, temas:[], slug: 'senal-' + slugify(para || 'regalo'), published:false, autoSlug:true});
+const uniq = base => { let k = base, n = 2; while (DB.gifts[k]) k = base + '-' + n++; return k; };
+if (!Object.keys(DB.gifts).length) { const g = blank('María'); DB.gifts[g.slug] = g; DB.current = g.slug; }
+if (!DB.gifts[DB.current]) DB.current = Object.keys(DB.gifts)[0];
+let G = DB.gifts[DB.current];
+let nubeT = 0;
+const save = () => { DB.savedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch(e) {}
+  clearTimeout(nubeT); if (GH.token && MaemukiNube.getPass()) nubeT = setTimeout(() => nubeSave(true), 6000); };
+
+// ---- plantilla ----
+let TPL = '';
+const ready = fetch('senal-plantilla.html?v=' + Date.now()).then(r => r.text()).then(t => { TPL = t; });
+function pageHTML(g, preview){
+  const data = {para:g.para.trim(), de:g.de.trim(), dedicatoria:g.dedicatoria.trim(), navidad:!!g.navidad, frases:!!g.frases, temas:g.temas};
+  if (preview) data._preview = true;
+  const json = JSON.stringify(data).replace(/</g,'\\u003c');
+  return TPL.replace(/<script type="application\/json" id="senal-data">[\s\S]*?<\/script>/, `<script type="application/json" id="senal-data">${json}<\/script>`);
+}
+
+// ---- UI ----
+function renderList(){
+  const keys = Object.keys(DB.gifts).sort((a,b) => (DB.gifts[a].para||'').localeCompare(DB.gifts[b].para||''));
+  $('list').innerHTML = keys.map(k => `<button type="button" class="item" data-k="${esc(k)}" aria-current="${k===DB.current}"><span class="dot${DB.gifts[k].published?' ok':''}" title="${DB.gifts[k].published?'Publicado':'Sin publicar'}"></span><b>${esc(DB.gifts[k].para || 'Sin nombre')}</b><small style="color:var(--soft)">${esc(k)}</small></button>`).join('');
+}
+function renderTemas(){
+  $('temas').innerHTML = Object.entries(TEMAS).map(([k,n]) => `<button type="button" class="chip" data-t="${k}" aria-pressed="${G.temas.includes(k)}">${n}</button>`).join('');
+}
+let raf = 0, giftView = false;
+function preview(){ cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+  if (!TPL) return; const g = giftView ? G : Object.assign({}, G, {de:'', dedicatoria:''});
+  $('screen').srcdoc = pageHTML(g, true); }); }
+function renderLink(){
+  $('linkHint').textContent = '· ' + linkOf(G.slug);
+  if (G.published) { $('pubLink').href = linkOf(G.slug); $('pubLink').textContent = linkOf(G.slug); $('linkBox').hidden = false; } else $('linkBox').hidden = true;
+}
+function load(){
+  G = DB.gifts[DB.current];
+  ['para','de','dedicatoria','slug'].forEach(k => $(k).value = G[k] || '');
+  $('navidad').checked = !!G.navidad; $('frases').checked = !!G.frases;
+  $('ghUser').value = GH.user || ''; $('ghRepo').value = pageRepo(); $('ghToken').value = GH.token || ''; $('nubePass').value = MaemukiNube.getPass();
+  $('pubMsg').hidden = true; giftView = false; renderList(); renderTemas(); renderLink(); preview();
+}
+const show = (id, text, kind) => { const e = $(id); e.textContent = text; e.className = 'msg ' + (kind||''); e.hidden = false; };
+
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (['para','de','dedicatoria'].includes(t.id)) { G[t.id] = t.value; if (t.id==='para') renderList(); if (t.id!=='para') giftView = true; }
+  else if (t.id==='ghUser') { GH.user = t.value.trim(); saveGH(); renderLink(); return; }
+  else if (t.id==='ghRepo') { GH.cardRepo = t.value.trim(); saveGH(); renderLink(); return; }
+  else if (t.id==='ghToken') { GH.token = t.value.trim(); saveGH(); return; }
+  else if (t.id==='nubePass') { MaemukiNube.setPass(t.value); return; }
+  else return;
+  save(); preview();
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id==='para' && G.autoSlug && !G.published && G.para.trim()) { const s = uniq('senal-' + slugify(G.para)); if (s !== DB.current && !DB.gifts[s]) { DB.gifts[s] = G; delete DB.gifts[DB.current]; DB.current = s; G.slug = s; $('slug').value = s; save(); renderList(); renderLink(); } }
+  if (t.id==='navidad' || t.id==='frases') { G[t.id] = t.checked; save(); preview(); }
+});
+$('slug').addEventListener('change', e => {
+  let s = slugify(e.target.value || G.para);
+  if (RESERVED.includes(s)) s = 'senal-' + s;
+  G.autoSlug = false;
+  if (s !== DB.current) { if (G.published) show('pubMsg','Cambiaste la dirección: al publicar se crea un link nuevo; la tarjeta grabada con el link anterior seguirá abriendo el regalo viejo.','err');
+    s = uniq(s); DB.gifts[s] = G; delete DB.gifts[DB.current]; DB.current = s; G.slug = s; G.published = false; }
+  e.target.value = G.slug; save(); renderList(); renderLink();
+});
+document.addEventListener('click', e => {
+  const it = e.target.closest('.item'); if (it) { DB.current = it.dataset.k; save(); load(); return; }
+  const ch = e.target.closest('.chip'); if (ch) { const k = ch.dataset.t; G.temas = G.temas.includes(k) ? G.temas.filter(x => x!==k) : [...G.temas, k]; save(); renderTemas(); preview(); }
+});
+$('reload').onclick = () => { giftView = false; preview(); };
+$('showGift').onclick = () => { giftView = true; preview(); };
+$('newOne').onclick = () => { const g = blank(''); g.slug = uniq('senal-regalo'); DB.gifts[g.slug] = g; DB.current = g.slug; save(); load(); $('para').focus(); };
+$('dupOne').onclick = () => { const g = JSON.parse(JSON.stringify(G)); g.para = ''; g.published = false; g.slug = uniq('senal-regalo'); DB.gifts[g.slug] = g; DB.current = g.slug; save(); load(); $('para').focus(); };
+$('bulkAdd').onclick = () => {
+  const names = $('bulk').value.split('\n').map(s => s.trim()).filter(Boolean); if (!names.length) return;
+  names.forEach(n => { const g = JSON.parse(JSON.stringify(G)); g.para = n; g.published = false; g.slug = uniq('senal-' + slugify(n)); DB.gifts[g.slug] = g; });
+  $('bulk').value = ''; save(); renderList(); show('pubMsg', `Listo: ${names.length} regalo${names.length>1?'s':''} creado${names.length>1?'s':''}. Revísalos y toca "Publicar todos los pendientes".`, 'ok');
+};
+let delArmed = 0;
+$('del').onclick = () => {
+  if (Object.keys(DB.gifts).length < 2) return show('pubMsg','Necesitas al menos un regalo.','err');
+  if (!delArmed) { $('del').textContent = '¿Seguro? Toca otra vez'; delArmed = setTimeout(() => { delArmed = 0; $('del').textContent = 'Borrar'; }, 3500); return; }
+  clearTimeout(delArmed); delArmed = 0; $('del').textContent = 'Borrar';
+  delete DB.gifts[DB.current]; DB.current = Object.keys(DB.gifts)[0]; save(); load();
+  show('pubMsg','Borrado del editor. Si ya estaba publicado, su página sigue en línea.','');
+};
+$('copy').onclick = () => navigator.clipboard && navigator.clipboard.writeText($('pubLink').href).then(() => { $('copy').textContent = 'Copiado'; setTimeout(() => $('copy').textContent = 'Copiar link', 1600); });
+
+// ---- GitHub ----
+const b64 = str => { const u = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i+0x8000)); return btoa(s); };
+const unb64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')), c => c.charCodeAt(0)));
+async function gh(method, path, body){
+  const r = await fetch('https://api.github.com' + path, {method, cache:'no-store', headers:{Authorization:'Bearer ' + GH.token, Accept:'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28', ...(body?{'Content-Type':'application/json'}:{})}, body: body ? JSON.stringify(body) : undefined});
+  if (r.status === 404 && method === 'GET') return null;
+  if (!r.ok) {
+    if (r.status === 401) throw new Error('El token no es válido o ya venció. Crea uno nuevo y pégalo abajo.');
+    if (r.status === 403) throw new Error('El token no tiene permiso para escribir en "' + pageRepo() + '". Revisa que lo incluya con Contents: Read and write.');
+    if (r.status === 404) throw new Error('No encontré el repositorio "' + pageRepo() + '", o el token no tiene acceso a él.');
+    throw new Error('GitHub respondió con un error (' + r.status + '). Intenta otra vez.');
+  }
+  return r.status === 204 ? {} : r.json();
+}
+async function publishOne(g){
+  const path = `/repos/${encodeURIComponent(GH.user)}/${encodeURIComponent(pageRepo())}/contents/${g.slug}/index.html`;
+  const cur = await gh('GET', path);
+  if (cur && cur.content && !/id="senal-data"/.test(unb64(cur.content))) throw new Error(`Ya existe otra página en "${g.slug}" (no es un regalo de Señales). Cambia la dirección del link.`);
+  await gh('PUT', path, {message:'Señal: ' + (g.para || g.slug), content:b64(pageHTML(g, false)), ...(cur && cur.sha ? {sha:cur.sha} : {})});
+  g.published = true; g.autoSlug = false;
+}
+function needGh(){ if (!GH.user || !GH.token) { show('pubMsg','Primero pon tu usuario y token en "Nube y GitHub".','err'); $('ghToken').focus(); return true; } return false; }
+$('publish').onclick = async () => {
+  if (needGh()) return; await ready; const btn = $('publish'); btn.disabled = true; show('pubMsg','Publicando…','');
+  try { const first = !G.published; await publishOne(G); save(); renderList(); renderLink();
+    show('pubMsg', first ? 'Publicado. El link se activa en 1 o 2 minutos.' : 'Actualizado. Los cambios se ven en un minuto más o menos.', 'ok'); }
+  catch(err) { show('pubMsg', err.message, 'err'); }
+  btn.disabled = false;
+};
+$('publishAll').onclick = async () => {
+  if (needGh()) return; await ready; const list = Object.values(DB.gifts).filter(g => !g.published);
+  if (!list.length) return show('pubMsg','Todos los regalos ya están publicados.','ok');
+  const btn = $('publishAll'); btn.disabled = true; let ok = 0, errs = [];
+  for (const g of list) { show('pubMsg', `Publicando ${ok+1} de ${list.length}…`, ''); try { await publishOne(g); ok++; } catch(err) { errs.push((g.para||g.slug) + ': ' + err.message); } }
+  save(); renderList(); renderLink(); btn.disabled = false;
+  show('pubMsg', errs.length ? `Publicados ${ok} de ${list.length}. Con problema: ${errs.join(' · ')}` : `Listo: ${ok} regalos publicados.`, errs.length ? 'err' : 'ok');
+};
+
+// ---- nube ----
+async function nubeSave(auto){
+  if (!auto) show('nubeMsg','Guardando…','');
+  try { await MaemukiNube.push({user:GH.user, repo:GH.repo || 'tables', token:GH.token}, 'senales.json', {savedAt:DB.savedAt, current:DB.current, gifts:DB.gifts, gh:{user:GH.user, token:GH.token, cardRepo:GH.cardRepo}}, MaemukiNube.getPass());
+    show('nubeMsg', (auto ? 'Guardado solo en la nube · ' : 'Guardado en la nube · ') + new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}), 'ok'); }
+  catch(err) { show('nubeMsg', err.message, 'err'); }
+}
+async function nubeLoad(silent){
+  if (!silent) show('nubeMsg','Buscando…','');
+  try { const d = await MaemukiNube.pull({user:GH.user, repo:GH.repo || 'tables', token:GH.token}, 'senales.json', MaemukiNube.getPass());
+    if (!d) { if (!silent) show('nubeMsg','Todavía no hay regalos guardados en la nube.',''); return; }
+    if (silent && (DB.savedAt||0) >= (d.savedAt||0)) return;
+    DB = {current: d.current, gifts: d.gifts || {}, savedAt: d.savedAt};
+    if (d.gh) { if (!GH.token && d.gh.token) GH.token = d.gh.token; if (d.gh.user) GH.user = d.gh.user; if (d.gh.cardRepo) GH.cardRepo = d.gh.cardRepo; saveGH(); }
+    if (!DB.gifts[DB.current]) DB.current = Object.keys(DB.gifts)[0];
+    try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch(e) {}
+    load(); show('nubeMsg', `Listo: traje ${Object.keys(DB.gifts).length} regalos de la nube.`, 'ok'); }
+  catch(err) { if (!silent) show('nubeMsg', err.message, 'err'); }
+}
+$('nubeSave').onclick = () => nubeSave(false);
+$('nubeLoad').onclick = () => nubeLoad(false);
+
+ready.then(preview);
+load();
+if (MaemukiNube.getPass()) nubeLoad(true);
+</script>
+</body>
+</html>
