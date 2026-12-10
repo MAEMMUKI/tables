@@ -111,6 +111,18 @@ details.help{font-size:14px;color:var(--muted)}details.help summary{cursor:point
     </div>
 
     <div>
+      <section class="panel hl">
+        <h2>¿Quién llena los datos?</h2>
+        <div class="chips" id="setupChips"></div>
+        <div id="setupBox" class="adj">
+          <p style="margin:0;font-size:14px;line-height:1.5">La tarjeta se publica <b>en blanco</b>. Cuando la persona la escanee, verá un formulario para llenar <b>solo lo que quiera mostrar</b>. Al tocar "Enviar", sus datos te llegan por WhatsApp; los pegas aquí abajo y publicas. <b>El link no cambia.</b></p>
+          <label class="f">WhatsApp donde recibes los datos <small>con código de país</small><input type="text" id="fSetupWA" placeholder="12018388390"></label>
+          <label class="f">Pega aquí el mensaje que te llegó<textarea id="fSetupPaste" rows="4" placeholder="Hola, estos son los datos para mi tarjeta digital… Código: MKCARD:…"></textarea></label>
+          <div class="row"><button type="button" class="btn" id="setupFill">Llenar la tarjeta con esos datos</button><span class="msg" id="setupMsg" hidden></span></div>
+          <p style="margin:0;font-size:12.5px;color:var(--muted)">Puedes dejar escrito su nombre y cargo para que la portada diga "Para…". Él los puede corregir en el formulario.</p>
+        </div>
+      </section>
+
       <section class="panel">
         <h2>La persona</h2>
         <div class="img-row">
@@ -289,6 +301,7 @@ const DECORS = [{id:'none', name:'Ninguno'}, {id:'bar', name:'Línea arriba'}, {
 const PATTERNS = [{id:'plain', name:'Liso'}, {id:'gradient', name:'Degradado'}, {id:'dots', name:'Puntos finos'}, {id:'lines', name:'Líneas finas'}, {id:'grain', name:'Papel'}];
 const CASES = [{id:'normal', name:'Normal'}, {id:'upper', name:'MAYÚSCULAS'}];
 const PHOTO_MODES = [{id:'con', name:'Con foto'}, {id:'sin', name:'Sin foto'}];
+const SETUP_MODES = [{id:'lista', name:'Yo la lleno (tarjeta lista)'}, {id:'persona', name:'La persona llena sus datos'}];
 const LOGO_POS = [{id:'izq', name:'Arriba a la izquierda'}, {id:'centro', name:'Arriba al centro'}, {id:'nombre', name:'Grande, encima del nombre'}];
 // Ambientes: combinaciones probadas que se ven profesionales
 const AMBIENTES = [
@@ -464,7 +477,81 @@ function TX(es, en){
   if (C.lang==='ambos' && en !== es) return `<span data-es="${esc(es)}" data-en="${esc(en)}">${esc(es)}</span>`;
   return esc(es);
 }
+function setupRuntime(){
+  var D = JSON.parse(document.getElementById('maemuki-setup').textContent);
+  var f = document.getElementById('sf'), ok = document.getElementById('ok'), same = document.getElementById('same');
+  same.addEventListener('change', function(){ document.getElementById('waRow').hidden = same.checked; });
+  f.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var v = function(id){ return (document.getElementById(id).value || '').trim(); };
+    var data = {n:v('n'), t:v('t'), te:v('te'), co:v('co'), ph:v('ph'), wa: same.checked ? v('ph') : v('wa'), em:v('em'), web:v('web'), li:v('li')};
+    var json = JSON.stringify(data), bytes = new TextEncoder().encode(json), bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    var code = btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    var lines = ['Hola, estos son los datos para mi tarjeta digital:', location.href.split('#')[0], '', 'Nombre: ' + data.n];
+    if (data.t) lines.push('Cargo: ' + data.t); if (data.te) lines.push('Cargo en inglés: ' + data.te); if (data.co) lines.push('Empresa: ' + data.co);
+    if (data.ph) lines.push('Teléfono: ' + data.ph); if (data.wa && data.wa !== data.ph) lines.push('WhatsApp: ' + data.wa);
+    if (data.em) lines.push('Correo: ' + data.em); if (data.web) lines.push('Web: ' + data.web); if (data.li) lines.push('LinkedIn: ' + data.li);
+    lines.push('', 'Autorizo que estos datos se muestren en mi tarjeta digital.', '', 'Código: MKCARD:' + code);
+    var msg = lines.join('\n');
+    document.getElementById('copyTxt').value = msg;
+    f.hidden = true; ok.hidden = false;
+    window.location.href = 'https://wa.me/' + D.wa + '?text=' + encodeURIComponent(msg);
+  });
+  document.getElementById('copyBtn').addEventListener('click', function(){
+    var t = document.getElementById('copyTxt'); t.select();
+    if (navigator.clipboard) navigator.clipboard.writeText(t.value); else document.execCommand('copy');
+    this.textContent = 'Copiado';
+  });
+}
+function setupHTML(){
+  const MT = METALS[C.finish];
+  const card = MT ? MT.base : C.card, page = C.page, ink = inkOn(card), muted = mixC(ink, card, 0.42), line = mixC(ink, card, 0.86);
+  let A = C.accent; if (contrast(A, card) < 1.8) A = ink; const accInk = inkOn(A);
+  const ft = FONTS[C.fontTitle] || FONTS.inter, fb = FONTS[C.fontBody] || FONTS.inter;
+  const fontLink = 'https://fonts.googleapis.com/css2?' + [...new Set([ft.gf, fb.gf])].map(f=>'family='+f).join('&') + '&display=swap';
+  const named = C.name && C.name !== 'Nombre Apellido';
+  const val = id => esc(((C.items.find(m=>m.id===id)||{}).val)||'');
+  const fld = (id, label, en, type, value, ph, req) => `<label><span>${label} <i>${en}</i></span><input id="${id}" type="${type}" value="${value||''}" placeholder="${ph||''}"${req?' required':''} autocomplete="off"></label>`;
+  const css = `*{box-sizing:border-box}html{background:${page}}body{margin:0;min-height:100vh;font-family:${fb.css};color:${ink};background:${page};padding:22px 16px 34px;-webkit-font-smoothing:antialiased}
+.c{max-width:440px;margin:0 auto;background:${MT ? MT.bg : card};border-radius:${(SHAPES.find(s=>s.id===C.shape)||{r:16}).r}px;padding:30px 24px;box-shadow:0 30px 60px -28px rgba(0,0,0,.45)}
+.k{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:${muted}}
+h1{font-family:${ft.css};font-size:28px;line-height:1.15;margin:8px 0 10px;font-weight:600}
+p{margin:0 0 18px;font-size:15px;line-height:1.55;color:${muted}}
+form{display:grid;gap:12px}
+label{display:grid;gap:5px;font-size:14px;font-weight:600}
+label i{font-style:normal;font-weight:400;color:${muted};font-size:12.5px}
+input[type=text],input[type=tel],input[type=email],input[type=url]{font:inherit;font-size:16px;color:#141416;background:#fff;border:1px solid ${line};border-radius:12px;padding:12px 13px;width:100%}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:13.5px;line-height:1.45;color:${ink}}
+.chk input{width:20px;height:20px;margin-top:1px;flex:none;accent-color:${A}}
+button{font:inherit;font-weight:600;font-size:16px;border:0;border-radius:14px;padding:15px;background:${A};color:${accInk};cursor:pointer;margin-top:6px}
+.sec{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:${muted};margin-top:8px}
+textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;border-radius:10px;border:1px solid ${line};padding:10px;margin:10px 0}
+.ok h2{font-family:${ft.css};margin:0 0 8px}`;
+  const body = `<main class="c"><form id="sf">
+<div><div class="k">Tarjeta digital · Digital card</div><h1>${named ? 'Para ' + esc(C.name) : 'Configura tu tarjeta'}</h1>
+<p>Este es un regalo: una tarjeta que compartes acercando tu celular al de otra persona. <b>Llena solo lo que quieras mostrar</b>; tú decides qué datos aparecen.<br><span style="font-size:13px">A gift: a card you share by tapping phones. Fill in only what you want to show.</span></p></div>
+${fld('n','Nombre y apellido','Full name','text',named?esc(C.name):'','',true)}
+${fld('t','Cargo','Title','text',esc(C.title||''),'Ej. Director de Ventas')}
+${fld('te','Cargo en inglés','Title in English','text',esc(C.titleEn||''),'Ex. Sales Director')}
+${fld('co','Empresa','Company','text',esc(C.company||''),'')}
+<div class="sec">Cómo contactarte · Contact</div>
+${fld('ph','Teléfono','Phone','tel',val('call'),'+1 201 555 1234')}
+<label class="chk"><input type="checkbox" id="same" checked> Mi WhatsApp es el mismo número · Same number for WhatsApp</label>
+<div id="waRow" hidden>${fld('wa','WhatsApp','WhatsApp','tel',val('wa'),'+1 201 555 1234')}</div>
+${fld('em','Correo','Email','email',val('email'),'nombre@empresa.com')}
+${fld('web','Sitio web','Website','url',val('web'),'https://')}
+${fld('li','LinkedIn','LinkedIn','url',val('linkedin'),'https://linkedin.com/in/…')}
+<label class="chk"><input type="checkbox" required> Autorizo que estos datos se muestren en mi tarjeta digital. La puede ver quien tenga el link. · I agree to show this information on my digital card.</label>
+<button type="submit">Enviar y activar mi tarjeta</button>
+</form>
+<div class="ok" id="ok" hidden><h2>¡Gracias!</h2><p>Se abrió WhatsApp con tus datos: solo toca <b>enviar</b>. En cuanto los recibamos, esta misma tarjeta mostrará tu información.</p><p style="font-size:13px">¿No se abrió WhatsApp? Copia el mensaje y envíalo a +${esc(C.setupWA||'')}.</p><textarea id="copyTxt" readonly></textarea><button type="button" id="copyBtn">Copiar mensaje</button></div>
+</main>`;
+  const setupData = JSON.stringify({wa:(C.setupWA||'12018388390').replace(/\D/g,'')}).replace(/</g,'\\u003c');
+  return `<!doctype html>\n<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${named ? esc(C.name) + ' · ' : ''}Tarjeta digital</title><meta name="robots" content="noindex"><meta name="theme-color" content="${page}"><link rel="stylesheet" href="${fontLink}"><style>${css}</style></head><body>${body}<script type="application/json" id="maemuki-card">${publicData()}<\/script><script type="application/json" id="maemuki-setup">${setupData}<\/script><script>(${setupRuntime.toString()})()<\/script></body></html>`;
+}
 function pageHTML(){
+  if (C.setup) return setupHTML();
   const J = C.style==='jarana';
   const MT = METALS[C.finish];
   const card = MT ? MT.base : C.card, page = C.page, dark = lum(card) < 0.3;
@@ -573,6 +660,7 @@ function renderStyle(){
   chipRow('fontBodyChips', BODY_FONTS, 'fontBody', id => FONTS[id].css);
   chipRow('caseChips', CASES, 'nameCase');
   chipRow('photoModeChips', PHOTO_MODES, 'photoMode');
+  C.setupMode = C.setup ? 'persona' : 'lista'; chipRow('setupChips', SETUP_MODES, 'setupMode'); $('setupBox').hidden = !C.setup; $('fSetupWA').value = C.setupWA || '12018388390';
   chipRow('shapeChips', SHAPES, 'shape');
   chipRow('shadowChips', SHADOWS, 'shadow');
   chipRow('decorChips', DECORS, 'decor');
@@ -640,6 +728,8 @@ document.addEventListener('input', e => {
   else if (t.id==='fTitle') C.title=t.value;
   else if (t.id==='fCompany') { C.company=t.value; renderSelect(); }
   else if (t.id==='fBio') C.bio=t.value;
+  else if (t.id==='fSetupWA') C.setupWA=t.value.replace(/\D/g,'');
+  else if (t.id==='fSetupPaste') return;
   else if (t.id==='fTitleEn') C.titleEn=t.value;
   else if (t.id==='fBioEn') C.bioEn=t.value;
   else if (['logoSize','logoX','logoY','photoZoom','photoX','photoY'].includes(t.id)) C[t.id] = +t.value;
@@ -670,6 +760,8 @@ document.addEventListener('click', e => {
     if (j>0 && j<C.items.length) { const [m]=C.items.splice(i,1); C.items.splice(j,0,m); renderItems(); renderAll(); } return; }
   const am = e.target.closest('[data-amb]');
   if (am) { const id = am.dataset.amb; if (id!=='custom') Object.assign(C, pickTheme(id)); C.style = id; renderStyle(); renderAll(); return; }
+  const sc = e.target.closest('.chip[data-k="setupMode"]');
+  if (sc) { C.setup = sc.dataset.val === 'persona'; if (C.setup && !C.setupWA) C.setupWA = '12018388390'; renderStyle(); renderAll(); return; }
   const ch = e.target.closest('.chip[data-k]');
   if (ch) { C[ch.dataset.k] = ch.dataset.val; if (!['shape','shadow','decor','pattern','photoMode','finish','logoPos','lang'].includes(ch.dataset.k) && C.style!=='jarana') C.style='custom'; renderStyle(); if (ch.dataset.k==='lang') renderItems(); renderAll(); }
 });
@@ -710,6 +802,20 @@ function readImage(file, max, type, cb){
     cb(cv.toDataURL(type, .86)); }; img.src = r.result; };
   r.readAsDataURL(file);
 }
+$('setupFill').addEventListener('click', () => {
+  const raw = $('fSetupPaste').value, m = raw.match(/MKCARD:([A-Za-z0-9_\-]+)/);
+  if (!m) return showMsg('setupMsg','No encontré el código. Pega el mensaje completo, desde "Hola" hasta el final.','err');
+  let d; try { const b = m[1].replace(/-/g,'+').replace(/_/g,'/'); d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b + '==='.slice((b.length+3)%4)), c => c.charCodeAt(0)))); }
+  catch(err) { return showMsg('setupMsg','El código está incompleto. Pídele que lo reenvíe o copia el mensaje completo.','err'); }
+  const s = v => String(v||'').trim().slice(0,120);
+  if (d.n) C.name = s(d.n); C.title = s(d.t); C.titleEn = s(d.te); if (d.co) C.company = s(d.co);
+  const map = {call:d.ph, wa:d.wa, email:d.em, web:d.web, linkedin:d.li};
+  C.items.forEach(it => { if (it.id in map) { it.val = s(map[it.id]); it.on = !!it.val || it.id==='vcf'; } });
+  C.setup = false; C.consent = {fecha: new Date().toISOString().slice(0,10)};
+  $('fName').value=C.name; $('fTitle').value=C.title; $('fTitleEn').value=C.titleEn||''; $('fCompany').value=C.company;
+  renderSelect(); renderStyle(); renderItems(); renderAll(); $('fSetupPaste').value = '';
+  showMsg('pubMsg','Listo: la tarjeta tiene sus datos. Revisa cómo se ve y toca "Publicar esta tarjeta".','ok');
+});
 $('photoReset').addEventListener('click', () => { C.photoZoom=1; C.photoX=50; C.photoY=50; renderStyle(); renderAll(); });
 $('photoFile').addEventListener('change', e => { const f=e.target.files[0]; if (!f) return; readImage(f, 640, 'image/jpeg', d => { C.photo=d; C.photoMode='con'; C.photoZoom=1; C.photoX=50; C.photoY=50; renderStyle(); renderAll(); }); e.target.value=''; });
 $('logoFile').addEventListener('change', e => { const f=e.target.files[0]; if (!f) return; readImage(f, 500, 'image/png', d => { C.logo=d; C.logoTrimmed=true; C.logoX=0; C.logoY=0; const im=new Image(); im.onload=()=>{ const ar=im.width/im.height; if (ar < 1.7) { C.logoPos='nombre'; C.logoSize=72; } else { C.logoPos='izq'; C.logoSize=34; } renderStyle(); renderAll(); }; im.src=d; renderStyle(); renderAll(); }); e.target.value=''; });
